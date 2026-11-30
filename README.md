@@ -61,7 +61,7 @@ plugins/SHIsValues/
 └── <a href="src/main/resources/messages.yml">messages.yml</a>
 </pre>
 
-Au premier démarrage avec `messages.yml`, le fichier est créé à partir des sections `messages`, `access-messages` et `access-placeholders` de l'ancien `config.yml` (textes déjà en place), complétées par celles du jar ; ces sections ne sont plus lues ensuite.
+Si `messages.yml` n'existe pas au démarrage, il est créé à partir des sections `messages`, `access-messages` et `access-placeholders` de `config.yml` quand elles s'y trouvent (textes déjà en place), complétées par celles du jar ; ces sections ne sont lues qu'à ce moment-là.
 
 ## Compilation
 
