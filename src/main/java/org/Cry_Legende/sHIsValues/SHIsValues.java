@@ -149,16 +149,22 @@ public class SHIsValues extends JavaPlugin {
         messages = files[1];
     }
 
+    /** Sections de contenu de config.yml : les objets d'exemple du jar n'y sont jamais recopiés. */
+    private static final String[] CONFIG_CONTENTS = {"gui.items"};
+
+    /**
+     * Lit un fichier du dossier du plugin et y ajoute les options nouvelles du jar (texte et commentaires recopiés, rien
+     * d'autre ne change) ; une option encore absente prend la valeur du jar.
+     */
     private YamlConfiguration readYaml(String name) throws ConfigException {
-        YamlConfiguration yaml = new YamlConfiguration();
         try {
-            yaml.load(new File(getDataFolder(), name));
+            return FichierConfig.charger(this, name, "config.yml".equals(name) ? CONFIG_CONTENTS : new String[0]);
         } catch (IOException | InvalidConfigurationException e) {
-            String reason = e.getMessage() == null ? e.toString() : e.getMessage().lines().findFirst().orElse("");
+            // FichierConfig nomme déjà le fichier : la raison vient de l'analyseur
+            Throwable cause = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;
+            String reason = cause.getMessage() == null ? cause.toString() : cause.getMessage().lines().findFirst().orElse("");
             throw new ConfigException(name, reason);
         }
-        yaml.setDefaults(bundled(name));
-        return yaml;
     }
 
     private YamlConfiguration bundled(String name) {

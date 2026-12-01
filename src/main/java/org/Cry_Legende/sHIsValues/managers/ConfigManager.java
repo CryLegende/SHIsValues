@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHIsValues.managers;
 
+import org.Cry_Legende.sHIsValues.NomsJeu;
 import org.Cry_Legende.sHIsValues.SHIsValues;
 import org.Cry_Legende.sHIsValues.utils.GuiItemConfig;
 import org.bukkit.Material;
@@ -33,6 +34,8 @@ public class ConfigManager {
         noValueSlotsConfiguredMsg, noValuesToDisplayMsg;
 
     public String ssb2ValuesPath;
+    /** Menu des permissions d'île de SuperiorSkyblock2 (noms affichés des permissions), relatif à la racine du serveur. */
+    public String ssb2PermissionsPath;
 
     public ConfigManager(SHIsValues plugin) {
         this.plugin = plugin;
@@ -70,7 +73,7 @@ public class ConfigManager {
                 if (itemConfig == null) continue;
 
                 boolean enabled = itemConfig.getBoolean("enabled", true);
-                Material material = Material.matchMaterial(itemConfig.getString("material", "STONE"));
+                Material material = NomsJeu.materiau(itemConfig.getString("material", "STONE"), null, null);
                 if (material == null) {
                     plugin.getLogger().warning("Matériau invalide '" + itemConfig.getString("material") + "' pour l'item statique '" + key + "'. Utilisation de STONE par défaut.");
                     material = Material.STONE;
@@ -94,17 +97,18 @@ public class ConfigManager {
         blockValueItemAmount = config.getString("gui.block_value_item.amount", "1");
 
         // Messages
-        noPermissionMsg = plugin.color(messages.getString("no_permission", "&cNo permission."));
-        playerOnlyMsg = plugin.color(messages.getString("player_only", "&cPlayer only."));
-        guiOpenedMsg = plugin.color(messages.getString("gui_opened", "&aGUI opened."));
-        itemNotFoundMsg = plugin.color(messages.getString("item_not_found_in_values", "&cItem not found in values."));
-        ssb2ValuesNotFoundMsg = plugin.color(messages.getString("ssb2_values_not_found", "&cSSB2 values not found."));
-        ssb2ValuesErrorMsg = plugin.color(messages.getString("ssb2_values_error", "&cError reading SSB2 values."));
-        configReloadedMsg = plugin.color(messages.getString("config_reloaded", "&aConfig reloaded."));
-        noValueSlotsConfiguredMsg = plugin.color(messages.getString("no_value_slots_configured", "&cNo slots for value items."));
-        noValuesToDisplayMsg = plugin.color(messages.getString("no_values_to_display", "&cNo values to display."));
+        noPermissionMsg = plugin.color(messages.getString("no_permission"));
+        playerOnlyMsg = plugin.color(messages.getString("player_only"));
+        guiOpenedMsg = plugin.color(messages.getString("gui_opened"));
+        itemNotFoundMsg = plugin.color(messages.getString("item_not_found_in_values"));
+        ssb2ValuesNotFoundMsg = plugin.color(messages.getString("ssb2_values_not_found"));
+        ssb2ValuesErrorMsg = plugin.color(messages.getString("ssb2_values_error"));
+        configReloadedMsg = plugin.color(messages.getString("config_reloaded"));
+        noValueSlotsConfiguredMsg = plugin.color(messages.getString("no_value_slots_configured"));
+        noValuesToDisplayMsg = plugin.color(messages.getString("no_values_to_display"));
 
         ssb2ValuesPath = config.getString("superior_skyblock_values_path", "plugins/SuperiorSkyblock2/block-values/levels.yml");
+        ssb2PermissionsPath = config.getString("superior_skyblock_permissions_path", "plugins/SuperiorSkyblock2/menus/permissions.yml");
     }
 
     /** Texte de messages.yml, couleurs appliquées ; les paires de remplacements sont (placeholder, valeur). */

@@ -44,7 +44,8 @@ public final class AccessList {
     /** Noms affichés des permissions, lus dans le menu de permissions de SuperiorSkyblock2. */
     public void loadPrivilegeNames() {
         privilegeNames.clear();
-        File file = new File(plugin.getDataFolder().getParentFile(), "SuperiorSkyblock2/menus/permissions.yml");
+        File serverRoot = plugin.getDataFolder().getParentFile().getParentFile();
+        File file = new File(serverRoot, plugin.getConfigManager().ssb2PermissionsPath);
         if (!file.isFile()) {
             return;
         }
@@ -63,8 +64,10 @@ public final class AccessList {
         }
     }
 
-    private String message(String key, String def) {
-        return plugin.getMessages().getString("access-messages." + key, def);
+    /** Texte de messages.yml › access-messages ; une clé absente du fichier du serveur prend le texte du jar. */
+    private String message(String key) {
+        String text = plugin.getMessages().getString("access-messages." + key);
+        return text == null ? "" : text;
     }
 
     /** Nom affiché d'une permission (menu de permissions de SSB2, sinon son identifiant). */
@@ -77,8 +80,7 @@ public final class AccessList {
         SuperiorPlayer superiorPlayer = SuperiorSkyblockAPI.getPlayer(player);
         Island island = superiorPlayer == null ? null : superiorPlayer.getIsland();
         if (island == null) {
-            player.sendMessage(LEGACY.deserialize(message("no-island",
-                    "&7&l« &c&lSH &8&l» &7Vous n'avez pas d'île (&c/is&7).")));
+            player.sendMessage(LEGACY.deserialize(message("no-island")));
             return;
         }
 
@@ -89,20 +91,22 @@ public final class AccessList {
             }
         }
         if (rows.isEmpty()) {
-            player.sendMessage(LEGACY.deserialize(message("empty",
-                    "&7&l« &e&lSH &8&l» &7Aucun joueur n'a de permission particulière sur votre île.")));
+            player.sendMessage(LEGACY.deserialize(message("empty")));
             return;
         }
         rows.sort(Comparator.comparing(entry -> entry.getKey().getName(), String.CASE_INSENSITIVE_ORDER));
 
-        player.sendMessage(LEGACY.deserialize(message("header",
-                "&7&l« &e&lSH &8&l» &7Permissions particulières sur votre île (&e%count% joueur(s)&7) :")
+        player.sendMessage(LEGACY.deserialize(message("header")
                 .replace("%count%", String.valueOf(rows.size()))));
 
-        String allowedFormat = message("allowed", "&a✔ %list%");
-        String deniedFormat = message("denied", "&c✘ %list%");
-        String lineFormat = message("line", "&8• &e%player% &8» %permissions%");
-        String hover = message("hover", "&7Cliquez pour modifier les permissions de &e%player%");
+        String allowedFormat = message("allowed");
+        String deniedFormat = message("denied");
+        String lineFormat = message("line");
+        String hover = message("hover");
+        String allowedSeparator = message("allowed-separator");
+        String deniedSeparator = message("denied-separator");
+        String partsSeparator = message("parts-separator");
+        String clickCommand = plugin.getConfig().getString("acces.commande-clic", "/is permissions %player%");
         for (Map.Entry<SuperiorPlayer, PermissionNode> row : rows) {
             List<String> allowed = new ArrayList<>();
             List<String> denied = new ArrayList<>();
@@ -112,16 +116,16 @@ public final class AccessList {
             denied.sort(String.CASE_INSENSITIVE_ORDER);
             List<String> parts = new ArrayList<>();
             if (!allowed.isEmpty()) {
-                parts.add(allowedFormat.replace("%list%", String.join("&7, &a", allowed)));
+                parts.add(allowedFormat.replace("%list%", String.join(allowedSeparator, allowed)));
             }
             if (!denied.isEmpty()) {
-                parts.add(deniedFormat.replace("%list%", String.join("&7, &c", denied)));
+                parts.add(deniedFormat.replace("%list%", String.join(deniedSeparator, denied)));
             }
             String name = row.getKey().getName();
             Component line = LEGACY.deserialize(lineFormat
                             .replace("%player%", name)
-                            .replace("%permissions%", String.join(" &8| ", parts)))
-                    .clickEvent(ClickEvent.runCommand("/is permissions " + name))
+                            .replace("%permissions%", String.join(partsSeparator, parts)))
+                    .clickEvent(ClickEvent.runCommand(clickCommand.replace("%player%", name)))
                     .hoverEvent(HoverEvent.showText(LEGACY.deserialize(hover.replace("%player%", name))));
             player.sendMessage(line);
         }

@@ -28,6 +28,10 @@ access-messages:
   allowed: "&a✔ %list%"
   denied: "&c✘ %list%"
   hover: "&7Cliquez pour modifier les permissions de &e%player%"
+  # Séparateurs entre les permissions accordées, entre les permissions retirées, et entre les deux listes
+  allowed-separator: "&7, &a"
+  denied-separator: "&7, &c"
+  parts-separator: " &8| "
 
 # Placeholders %shisvalues_acces_<status|allowed|denied>_<chef>% : accès du joueur du contexte à l'île de <chef>
 # (utilisés par /infos <joueur> avec %viewer%). %role% = rôle du membre.
@@ -39,3 +43,10 @@ access-placeholders:
   banned: "&cBanni"
   visitor: "&7Visiteur"
   none: "&8aucune"
+  # Listes allowed et denied : %list% = noms séparés par allowed-separator ou denied-separator, puis « more » quand des
+  # noms sont cachés (%count% = leur nombre, voir acces.noms-max dans config.yml)
+  allowed-list: "&a%list%"
+  denied-list: "&c%list%"
+  allowed-separator: "&7, &a"
+  denied-separator: "&7, &c"
+  more: " &7+%count%"

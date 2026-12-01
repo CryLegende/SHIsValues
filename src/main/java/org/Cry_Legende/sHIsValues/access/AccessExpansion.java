@@ -24,8 +24,6 @@ import java.util.List;
  */
 public final class AccessExpansion extends PlaceholderExpansion {
 
-    private static final int MAX_NAMES = 4;
-
     private final SHIsValues plugin;
     private final AccessList access;
 
@@ -46,7 +44,7 @@ public final class AccessExpansion extends PlaceholderExpansion {
 
     @Override
     public @NotNull String getVersion() {
-        return plugin.getDescription().getVersion();
+        return plugin.getPluginMeta().getVersion();
     }
 
     @Override
@@ -54,8 +52,10 @@ public final class AccessExpansion extends PlaceholderExpansion {
         return true;
     }
 
-    private String text(String key, String def) {
-        return plugin.getMessages().getString("access-placeholders." + key, def);
+    /** Texte de messages.yml › access-placeholders ; une clé absente du fichier du serveur prend le texte du jar. */
+    private String text(String key) {
+        String text = plugin.getMessages().getString("access-placeholders." + key);
+        return text == null ? "" : text;
     }
 
     @Override
@@ -74,7 +74,7 @@ public final class AccessExpansion extends PlaceholderExpansion {
         SuperiorPlayer owner = SuperiorSkyblockAPI.getPlayer(ownerName);
         Island island = owner == null ? null : owner.getIsland();
         if (island == null) {
-            return text("no-island", "&7Aucune île");
+            return text("no-island");
         }
         SuperiorPlayer target = SuperiorSkyblockAPI.getPlayer(player.getUniqueId());
         if (target == null) {
@@ -90,18 +90,18 @@ public final class AccessExpansion extends PlaceholderExpansion {
 
     private String status(Island island, SuperiorPlayer target) {
         if (island.getOwner() != null && island.getOwner().getUniqueId().equals(target.getUniqueId())) {
-            return text("owner", "&6Chef de l'île");
+            return text("owner");
         }
         if (island.isMember(target)) {
-            return text("member", "&aMembre &7(%role%&7)").replace("%role%", target.getPlayerRole().getDisplayName());
+            return text("member").replace("%role%", target.getPlayerRole().getDisplayName());
         }
         if (island.isCoop(target)) {
-            return text("coop", "&bCoopérateur");
+            return text("coop");
         }
         if (island.isBanned(target)) {
-            return text("banned", "&cBanni");
+            return text("banned");
         }
-        return text("visitor", "&7Visiteur");
+        return text("visitor");
     }
 
     private String list(Island island, SuperiorPlayer target, boolean allowed) {
@@ -115,11 +115,13 @@ public final class AccessExpansion extends PlaceholderExpansion {
             });
         }
         if (names.isEmpty()) {
-            return text("none", "&8aucune");
+            return text("none");
         }
         names.sort(String.CASE_INSENSITIVE_ORDER);
-        String color = allowed ? "&a" : "&c";
-        String shown = String.join("&7, " + color, names.subList(0, Math.min(MAX_NAMES, names.size())));
-        return color + shown + (names.size() > MAX_NAMES ? " &7+" + (names.size() - MAX_NAMES) : "");
+        int max = Math.max(1, plugin.getConfig().getInt("acces.noms-max", 4));
+        String format = text(allowed ? "allowed-list" : "denied-list");
+        String shown = String.join(text(allowed ? "allowed-separator" : "denied-separator"), names.subList(0, Math.min(max, names.size())));
+        String more = names.size() > max ? text("more").replace("%count%", String.valueOf(names.size() - max)) : "";
+        return format.replace("%list%", shown) + more;
     }
 }

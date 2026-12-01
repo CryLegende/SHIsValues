@@ -83,3 +83,13 @@ gui:
 
 # Fichier des valeurs de blocs de SuperiorSkyblock2, relatif à la racine du serveur.
 superior_skyblock_values_path: "plugins/SuperiorSkyblock2/block-values/levels.yml"
+# Menu des permissions d'île de SuperiorSkyblock2 (noms affichés des permissions dans /is acces), relatif à la racine
+# du serveur.
+superior_skyblock_permissions_path: "plugins/SuperiorSkyblock2/menus/permissions.yml"
+
+# /is acces et placeholders %shisvalues_acces_...%
+acces:
+  # Commande lancée au clic sur une ligne de /is acces (%player% = le joueur de la ligne)
+  commande-clic: "/is permissions %player%"
+  # Noms de permissions montrés au plus par %shisvalues_acces_allowed|denied_<chef>%, les autres sont comptés (+N)
+  noms-max: 4
