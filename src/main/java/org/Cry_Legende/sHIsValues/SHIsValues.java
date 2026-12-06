@@ -116,6 +116,9 @@ public class SHIsValues extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (valuesGUI != null) {
+            valuesGUI.closeAll();
+        }
         if (unhookPlaceholders != null) {
             unhookPlaceholders.run();
             unhookPlaceholders = null;

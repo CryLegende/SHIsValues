@@ -323,6 +323,15 @@ public class ValuesGUI implements Listener {
         }
     }
 
+    /** Ferme les menus ouverts : à l'arrêt (rechargement à chaud), plus aucun gestionnaire ne bloquerait leurs clics. */
+    public void closeAll() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof ValuesHolder) {
+                player.closeInventory();
+            }
+        }
+    }
+
     /** Page du menu où se trouve le bloc, -1 s'il n'a pas de valeur. */
     public int getPageForItem(Material material) {
         return valuesManager.getPageForItem(material, configManager.layout().perPage());
