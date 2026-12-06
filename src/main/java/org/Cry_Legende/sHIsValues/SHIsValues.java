@@ -5,11 +5,12 @@ import org.Cry_Legende.sHIsValues.listeners.IslandSubcommandListener;
 import org.Cry_Legende.sHIsValues.managers.ConfigManager;
 import org.Cry_Legende.sHIsValues.managers.ValuesManager;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.permissions.Permission;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -25,8 +26,11 @@ public class SHIsValues extends JavaPlugin {
     private ValuesManager valuesManager;
     private ValuesGUI valuesGUI;
     private org.Cry_Legende.sHIsValues.access.AccessList accessList;
-    private FileConfiguration settings;
-    private FileConfiguration messages;
+    // Lus par les fils de région et par PlaceholderAPI, remplacés d'un bloc par le rechargement
+    private volatile FileConfiguration settings;
+    private volatile FileConfiguration messages;
+    /** Retire l'expansion PlaceholderAPI à l'arrêt (rechargement à chaud : sinon l'ancienne instance resterait servie). */
+    private Runnable unhookPlaceholders;
 
     /** Erreur de lecture d'un fichier de configuration : nom du fichier et cause. */
     public static final class ConfigException extends Exception {
@@ -50,6 +54,14 @@ public class SHIsValues extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
+
+        // Permissions du plugin.yml : un chargement à chaud ne les enregistre pas toujours, et /is acces est ouvert à tous
+        PluginManager pm = getServer().getPluginManager();
+        for (Permission permission : getPluginMeta().getPermissions()) {
+            if (pm.getPermission(permission.getName()) == null) {
+                pm.addPermission(permission);
+            }
+        }
 
         // Vérifier PlaceholderAPI
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -82,7 +94,9 @@ public class SHIsValues extends JavaPlugin {
         accessList = new org.Cry_Legende.sHIsValues.access.AccessList(this);
         if (placeholderApiHooked) {
             // %shisvalues_acces_<status|allowed|denied>_<chef>% (utilisé par /infos <joueur>)
-            new org.Cry_Legende.sHIsValues.access.AccessExpansion(this, accessList).register();
+            org.Cry_Legende.sHIsValues.access.AccessExpansion expansion = new org.Cry_Legende.sHIsValues.access.AccessExpansion(this, accessList);
+            expansion.register();
+            unhookPlaceholders = expansion::unregister;
         }
 
         // Enregistrement de la commande /shisvalues (alias /shiv)
@@ -102,6 +116,10 @@ public class SHIsValues extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (unhookPlaceholders != null) {
+            unhookPlaceholders.run();
+            unhookPlaceholders = null;
+        }
     }
 
     // Getters pour que d'autres classes puissent accéder à ces instances
@@ -215,9 +233,8 @@ public class SHIsValues extends JavaPlugin {
         }
     }
 
-    // Méthode utilitaire pour colorer les messages
+    /** Texte de config en codes « &amp; » rendu en codes « § ». */
     public String color(String message) {
-        if (message == null) return "";
-        return ChatColor.translateAlternateColorCodes('&', message);
+        return Couleurs.sections(message);
     }
 }

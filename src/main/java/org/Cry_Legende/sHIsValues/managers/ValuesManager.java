@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHIsValues.managers;
 
+import org.Cry_Legende.sHIsValues.NomsJeu;
 import org.Cry_Legende.sHIsValues.SHIsValues;
 import org.Cry_Legende.sHIsValues.utils.BlockValue;
 import org.bukkit.Material;
@@ -10,34 +11,29 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 public class ValuesManager {
 
+    /** Valeurs triées (la plus haute d'abord) et rang de chaque bloc : remplacés d'un seul coup à chaque lecture. */
+    private record Valeurs(List<BlockValue> liste, Map<Material, Integer> rang) {
+    }
+
     private final SHIsValues plugin;
-    private final List<BlockValue> blockValues = new ArrayList<>();
+    private volatile Valeurs valeurs = new Valeurs(List.of(), Map.of());
 
     public ValuesManager(SHIsValues plugin) {
         this.plugin = plugin;
     }
 
     /**
-     * Détermine si un matériau peut être affiché dans un inventaire en tant qu'item.
-     * Cette méthode utilise la vérification intégrée à Bukkit, qui est la plus fiable.
-     *
-     * @param material Le matériau à vérifier.
-     * @return true si le matériau a une représentation en item, false sinon.
+     * Détermine si un matériau peut être affiché dans un inventaire en tant qu'item (têtes et bannières murales,
+     * feu, eau... n'ont pas d'item).
      */
     private boolean isMaterialRenderable(Material material) {
-        if (material == null || material.isAir()) {
-            return false;
-        }
-
-        // La méthode isItem() vérifie si le matériau peut exister en tant qu'ItemStack.
-        // Elle gère automatiquement les cas comme FIRE, WATER (le bloc), LAVA (le bloc),
-        // les têtes murales (ZOMBIE_WALL_HEAD), les pistons en mouvement, etc.
-        // C'est la solution parfaite pour éviter une liste manuelle.
-        return material.isItem();
+        return material != null && !material.isAir() && material.isItem();
     }
 
     /**
@@ -64,8 +60,14 @@ public class ValuesManager {
         }
 
         int hidden = 0;
+        int custom = 0;
         for (String key : ssb2Config.getKeys(false)) {
-            Material material = Material.matchMaterial(key.toUpperCase());
+            // Blocs d'une autre extension (« BDC:... », « SPAWNER:... ») : pas des matériaux, rien à afficher
+            if (key.indexOf(':') > 0 && !key.regionMatches(true, 0, "minecraft:", 0, 10)) {
+                custom++;
+                continue;
+            }
+            Material material = NomsJeu.materiau(key, null, null);
             if (material == null) {
                 plugin.getLogger().warning("Matériau inconnu dans " + ssb2ValuesFile.getName() + ": " + key);
                 continue;
@@ -92,35 +94,31 @@ public class ValuesManager {
         }
 
         Collections.sort(loaded);
-        blockValues.clear();
-        blockValues.addAll(loaded);
-        plugin.getLogger().info(blockValues.size() + " valeur(s) de bloc affichable(s) chargée(s) depuis " + ssb2ValuesFile.getName()
-            + (hidden > 0 ? " (" + hidden + " bloc(s) sans item ignoré(s))." : "."));
+        Map<Material, Integer> rang = new EnumMap<>(Material.class);
+        for (int i = 0; i < loaded.size(); i++) {
+            rang.putIfAbsent(loaded.get(i).getMaterial(), i);
+        }
+        valeurs = new Valeurs(List.copyOf(loaded), Collections.unmodifiableMap(rang));
+        List<String> ignored = new ArrayList<>();
+        if (hidden > 0) {
+            ignored.add(hidden + " bloc(s) sans item");
+        }
+        if (custom > 0) {
+            ignored.add(custom + " bloc(s) d'autres extensions");
+        }
+        plugin.getLogger().info(loaded.size() + " valeur(s) de bloc affichable(s) chargée(s) depuis " + ssb2ValuesFile.getName()
+            + (ignored.isEmpty() ? "." : " (" + String.join(", ", ignored) + " ignoré(s))."));
         return true;
     }
 
     public List<BlockValue> getBlockValues() {
-        return Collections.unmodifiableList(blockValues);
+        return valeurs.liste();
     }
 
-    public BlockValue getBlockValue(Material material) {
-        for (BlockValue bv : blockValues) {
-            if (bv.getMaterial() == material) {
-                return bv;
-            }
-        }
-        return null;
-    }
-
+    /** Page (à partir de 1) où le bloc apparaît quand une page montre {@code itemsPerPage} valeurs, -1 s'il n'en a pas. */
     public int getPageForItem(Material material, int itemsPerPage) {
-        if (itemsPerPage <= 0) return 1;
-
-        List<BlockValue> currentValues = getBlockValues();
-        for (int i = 0; i < currentValues.size(); i++) {
-            if (currentValues.get(i).getMaterial() == material) {
-                return (i / itemsPerPage) + 1;
-            }
-        }
-        return -1;
+        if (itemsPerPage <= 0) return -1;
+        Integer rang = valeurs.rang().get(material);
+        return rang == null ? -1 : rang / itemsPerPage + 1;
     }
 }

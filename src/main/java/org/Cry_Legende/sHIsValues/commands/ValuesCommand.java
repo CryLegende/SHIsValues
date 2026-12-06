@@ -68,7 +68,7 @@ public class ValuesCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage(configManager.itemNotFoundMsg);
                     return true;
                 }
-                int page = valuesGUI.getPageForItem(itemInHand.getType(), player);
+                int page = valuesGUI.getPageForItem(itemInHand.getType());
                 if (page != -1) {
                     valuesGUI.openValuesInventory(player, page);
                 } else {

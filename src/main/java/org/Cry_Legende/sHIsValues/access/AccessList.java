@@ -9,8 +9,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.sHIsValues.Couleurs;
 import org.Cry_Legende.sHIsValues.SHIsValues;
-import org.bukkit.ChatColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -34,7 +34,8 @@ public final class AccessList {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
 
     private final SHIsValues plugin;
-    private final Map<String, String> privilegeNames = new HashMap<>();
+    // Lue par PlaceholderAPI (n'importe quel fil), remplacée d'un bloc par le rechargement
+    private volatile Map<String, String> privilegeNames = Map.of();
 
     public AccessList(SHIsValues plugin) {
         this.plugin = plugin;
@@ -43,25 +44,23 @@ public final class AccessList {
 
     /** Noms affichés des permissions, lus dans le menu de permissions de SuperiorSkyblock2. */
     public void loadPrivilegeNames() {
-        privilegeNames.clear();
+        Map<String, String> names = new HashMap<>();
         File serverRoot = plugin.getDataFolder().getParentFile().getParentFile();
         File file = new File(serverRoot, plugin.getConfigManager().ssb2PermissionsPath);
-        if (!file.isFile()) {
-            return;
-        }
-        ConfigurationSection section = YamlConfiguration.loadConfiguration(file).getConfigurationSection("permissions");
-        if (section == null) {
-            return;
-        }
-        for (String key : section.getKeys(false)) {
-            String name = section.getString(key + ".permission-enabled.name");
-            if (name != null) {
-                String plain = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', name)).trim();
-                if (!plain.isEmpty()) {
-                    privilegeNames.put(key.toLowerCase(Locale.ROOT), plain);
+        ConfigurationSection section = file.isFile()
+                ? YamlConfiguration.loadConfiguration(file).getConfigurationSection("permissions") : null;
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                String name = section.getString(key + ".permission-enabled.name");
+                if (name != null) {
+                    String plain = Couleurs.brut(name).trim();
+                    if (!plain.isEmpty()) {
+                        names.put(key.toLowerCase(Locale.ROOT), plain);
+                    }
                 }
             }
         }
+        privilegeNames = Map.copyOf(names);
     }
 
     /** Texte de messages.yml › access-messages ; une clé absente du fichier du serveur prend le texte du jar. */
