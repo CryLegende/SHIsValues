@@ -2,8 +2,8 @@
 #                   Configuration de SHIsValues                   #
 # ----------------------------------------------------------------#
 #
-# Menu des valeurs de blocs de SuperiorSkyblock2 (lues dans block-values/levels.yml) et liste des joueurs ayant des
-# permissions particulières sur l'île. Les textes sont dans messages.yml.
+# Menu des valeurs de blocs de SuperiorSkyblock2 (lues dans block-values/levels.yml) et placeholders d'accès d'un
+# joueur à une île (statut, permissions particulières). Les textes sont dans messages.yml.
 #
 # Commandes :
 #   /shisvalues values   Ouvre le menu des valeurs (alias /shiv ; joueurs seulement).
@@ -14,14 +14,12 @@
 # Sous-commandes de /is gérées par le plugin (SuperiorSkyblock2 traite /is normalement pour qui n'a pas le droit) :
 #   /is values   Même menu que /shisvalues values.
 #   /is value    Même menu que /shisvalues value.
-#   /is acces    Liste des joueurs ayant des permissions particulières sur votre île.
 #
 # Permissions :
 #   shisvalues.values          /shisvalues values (op par défaut).
 #   shisvalues.value           /shisvalues value (op par défaut).
 #   shisvalues.is.values       /is values (op par défaut).
 #   shisvalues.is.value        /is value (op par défaut).
-#   shisvalues.is.acces        /is acces (tout le monde par défaut).
 #   shisvalues.admin           Toutes les commandes d'administration (op par défaut).
 #   shisvalues.admin.reload    /shisvalues reload
 
@@ -83,13 +81,11 @@ gui:
 
 # Fichier des valeurs de blocs de SuperiorSkyblock2, relatif à la racine du serveur.
 superior_skyblock_values_path: "plugins/SuperiorSkyblock2/block-values/levels.yml"
-# Menu des permissions d'île de SuperiorSkyblock2 (noms affichés des permissions dans /is acces), relatif à la racine
-# du serveur.
+# Menu des permissions d'île de SuperiorSkyblock2 (noms affichés des permissions dans les placeholders d'accès),
+# relatif à la racine du serveur.
 superior_skyblock_permissions_path: "plugins/SuperiorSkyblock2/menus/permissions.yml"
 
-# /is acces et placeholders %shisvalues_acces_...%
+# Placeholders %shisvalues_acces_...%
 acces:
-  # Commande lancée au clic sur une ligne de /is acces (%player% = le joueur de la ligne)
-  commande-clic: "/is permissions %player%"
   # Noms de permissions montrés au plus par %shisvalues_acces_allowed|denied_<chef>%, les autres sont comptés (+N)
   noms-max: 4

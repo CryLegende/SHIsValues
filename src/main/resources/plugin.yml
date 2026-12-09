@@ -27,9 +27,6 @@ permissions:
   shisvalues.is.value:
     description: /is value gérée par le plugin (valeur de l'objet tenu en main).
     default: op
-  shisvalues.is.acces:
-    description: /is acces, joueurs ayant des permissions particulières sur son île.
-    default: true
   shisvalues.admin:
     description: Toutes les commandes d'administration de SHIsValues.
     default: op

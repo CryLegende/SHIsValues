@@ -16,18 +16,18 @@ import java.util.List;
  * Placeholders d'accès d'un joueur (le joueur du contexte) à l'île d'un autre joueur ({@code <chef>} = un membre de
  * l'île visée, en pratique celui qui regarde : {@code %viewer%} dans /infos) :
  * <ul>
- *   <li>{@code %shisvalues_acces_status_<chef>%} : Chef, Membre (rôle), Coopérateur, Banni ou Visiteur</li>
+ *   <li>{@code %shisvalues_acces_status_<chef>%} : Chef, Membre (rôle), Ami, Coop, Banni ou Visiteur</li>
  *   <li>{@code %shisvalues_acces_allowed_<chef>%} : permissions particulières accordées (au plus 4 noms puis +N)</li>
  *   <li>{@code %shisvalues_acces_denied_<chef>%} : permissions particulières retirées</li>
  * </ul>
- * Textes dans config.yml › access-placeholders.
+ * Textes dans messages.yml › access-placeholders.
  */
 public final class AccessExpansion extends PlaceholderExpansion {
 
     private final SHIsValues plugin;
-    private final AccessList access;
+    private final NomsPermissions access;
 
-    public AccessExpansion(SHIsValues plugin, AccessList access) {
+    public AccessExpansion(SHIsValues plugin, NomsPermissions access) {
         this.plugin = plugin;
         this.access = access;
     }
@@ -96,7 +96,8 @@ public final class AccessExpansion extends PlaceholderExpansion {
             return text("member").replace("%role%", target.getPlayerRole().getDisplayName());
         }
         if (island.isCoop(target)) {
-            return text("coop");
+            // isCoop vaut aussi pour les amis (accès permanent) ; getCoopPlayers ne liste que les coops temporaires
+            return text(island.getCoopPlayers().contains(target) ? "coop" : "friend");
         }
         if (island.isBanned(target)) {
             return text("banned");

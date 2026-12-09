@@ -88,7 +88,7 @@ public class ValuesCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(configManager.message("reload_failed", "%file%", e.getFile(), "%error%", String.valueOf(e.getMessage())));
             return;
         }
-        plugin.getAccessList().loadPrivilegeNames();
+        plugin.getNomsPermissions().loadPrivilegeNames();
         if (!plugin.getValuesManager().loadBlockValues()) {
             sender.sendMessage(configManager.message("reload_values_error"));
         } else {

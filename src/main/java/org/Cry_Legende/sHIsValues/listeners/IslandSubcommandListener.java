@@ -14,7 +14,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Locale;
 
 /**
- * Prend en charge {@code /is values}, {@code /is value} et {@code /is acces} avant SuperiorSkyblock2, pour qui a le
+ * Prend en charge {@code /is values} et {@code /is value} avant SuperiorSkyblock2, pour qui a le
  * droit de la sous-commande ; les autres joueurs et les autres sous-commandes de {@code /is} ne sont pas touchés.
  */
 public class IslandSubcommandListener implements Listener {
@@ -51,13 +51,6 @@ public class IslandSubcommandListener implements Listener {
                 event.setCancelled(true);
                 valuesGUI.openValuesInventory(player, 1);
                 player.sendMessage(configManager.guiOpenedMsg);
-            }
-            case "acces", "accès" -> {
-                if (!player.hasPermission("shisvalues.is.acces")) {
-                    return;
-                }
-                event.setCancelled(true);
-                plugin.getAccessList().show(player);
             }
             case "value" -> {
                 if (!player.hasPermission("shisvalues.is.value")) {

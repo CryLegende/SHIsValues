@@ -31,13 +31,12 @@ Utilisé sur : **Opale**.
 | `/shisvalues value` | `/shiv` | Ouvre le menu à la page de l'objet tenu en main (joueurs seulement). | `shisvalues.value` |
 | `/shisvalues reload` | `/shiv` | Recharge `config.yml`, `messages.yml`, les valeurs de SuperiorSkyblock2 et les noms des permissions d'île ; un fichier invalide annule le rechargement. Marche aussi depuis la console. | `shisvalues.admin.reload` |
 
-Le plugin prend aussi en charge trois sous-commandes de `/is` (SuperiorSkyblock2 traite `/is` normalement pour qui n'a pas le droit) :
+Le plugin prend aussi en charge deux sous-commandes de `/is` (SuperiorSkyblock2 traite `/is` normalement pour qui n'a pas le droit) :
 
 | Commande | Description | Permission |
 |---|---|---|
 | `/is values` | Même menu que `/shisvalues values` | `shisvalues.is.values` |
 | `/is value` | Même menu que `/shisvalues value` | `shisvalues.is.value` |
-| `/is acces` | Joueurs ayant des permissions particulières sur votre île | `shisvalues.is.acces` |
 
 ## Permissions
 
@@ -47,9 +46,18 @@ Le plugin prend aussi en charge trois sous-commandes de `/is` (SuperiorSkyblock2
 | `shisvalues.value` | `/shisvalues value` | `op` |
 | `shisvalues.is.values` | `/is values` gérée par le plugin | `op` |
 | `shisvalues.is.value` | `/is value` gérée par le plugin | `op` |
-| `shisvalues.is.acces` | `/is acces` | `true` |
 | `shisvalues.admin` | Toutes les commandes d'administration (parent de la suivante) | `op` |
 | `shisvalues.admin.reload` | `/shisvalues reload` | `false` |
+
+## Placeholders
+
+Avec PlaceholderAPI, accès du joueur du contexte à l'île de `<chef>` (un membre de l'île visée), utilisés par `/infos <joueur>` avec `%viewer%` :
+
+| Placeholder | Valeur |
+|---|---|
+| `%shisvalues_acces_status_<chef>%` | Chef, Membre (rôle), Ami, Coop, Banni ou Visiteur |
+| `%shisvalues_acces_allowed_<chef>%` | Permissions particulières accordées (au plus `acces.noms-max` noms, puis +N) |
+| `%shisvalues_acces_denied_<chef>%` | Permissions particulières retirées |
 
 ## Configuration
 
@@ -60,8 +68,6 @@ plugins/SHIsValues/
 ├── <a href="src/main/resources/config.yml">config.yml</a>
 └── <a href="src/main/resources/messages.yml">messages.yml</a>
 </pre>
-
-Si `messages.yml` n'existe pas au démarrage, il est créé à partir des sections `messages`, `access-messages` et `access-placeholders` de `config.yml` quand elles s'y trouvent (textes déjà en place), complétées par celles du jar ; ces sections ne sont lues qu'à ce moment-là.
 
 ## Compilation
 

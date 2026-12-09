@@ -5,7 +5,6 @@ import org.Cry_Legende.sHIsValues.listeners.IslandSubcommandListener;
 import org.Cry_Legende.sHIsValues.managers.ConfigManager;
 import org.Cry_Legende.sHIsValues.managers.ValuesManager;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -25,7 +24,7 @@ public class SHIsValues extends JavaPlugin {
     private ConfigManager configManager;
     private ValuesManager valuesManager;
     private ValuesGUI valuesGUI;
-    private org.Cry_Legende.sHIsValues.access.AccessList accessList;
+    private org.Cry_Legende.sHIsValues.access.NomsPermissions nomsPermissions;
     // Lus par les fils de région et par PlaceholderAPI, remplacés d'un bloc par le rechargement
     private volatile FileConfiguration settings;
     private volatile FileConfiguration messages;
@@ -46,8 +45,8 @@ public class SHIsValues extends JavaPlugin {
         }
     }
 
-    public org.Cry_Legende.sHIsValues.access.AccessList getAccessList() {
-        return accessList;
+    public org.Cry_Legende.sHIsValues.access.NomsPermissions getNomsPermissions() {
+        return nomsPermissions;
     }
     private boolean placeholderApiHooked = false;
 
@@ -55,7 +54,7 @@ public class SHIsValues extends JavaPlugin {
     public void onEnable() {
         instance = this;
 
-        // Permissions du plugin.yml : un chargement à chaud ne les enregistre pas toujours, et /is acces est ouvert à tous
+        // Permissions du plugin.yml : un chargement à chaud ne les enregistre pas toujours
         PluginManager pm = getServer().getPluginManager();
         for (Permission permission : getPluginMeta().getPermissions()) {
             if (pm.getPermission(permission.getName()) == null) {
@@ -90,11 +89,11 @@ public class SHIsValues extends JavaPlugin {
 
         // Initialisation du gestionnaire de GUI
         valuesGUI = new ValuesGUI(this);
-        // /is acces : joueurs ayant des permissions particulières sur l'île
-        accessList = new org.Cry_Legende.sHIsValues.access.AccessList(this);
+        // Noms affichés des permissions d'île (placeholders %shisvalues_acces_allowed|denied_<chef>%)
+        nomsPermissions = new org.Cry_Legende.sHIsValues.access.NomsPermissions(this);
         if (placeholderApiHooked) {
             // %shisvalues_acces_<status|allowed|denied>_<chef>% (utilisé par /infos <joueur>)
-            org.Cry_Legende.sHIsValues.access.AccessExpansion expansion = new org.Cry_Legende.sHIsValues.access.AccessExpansion(this, accessList);
+            org.Cry_Legende.sHIsValues.access.AccessExpansion expansion = new org.Cry_Legende.sHIsValues.access.AccessExpansion(this, nomsPermissions);
             expansion.register();
             unhookPlaceholders = expansion::unregister;
         }
@@ -110,7 +109,7 @@ public class SHIsValues extends JavaPlugin {
 
         // Enregistrement des Listeners
         getServer().getPluginManager().registerEvents(valuesGUI, this); // Pour les clics dans le GUI
-        getServer().getPluginManager().registerEvents(new IslandSubcommandListener(this), this); // Pour intercepter /is values, /is value et /is acces
+        getServer().getPluginManager().registerEvents(new IslandSubcommandListener(this), this); // Pour intercepter /is values et /is value
 
     }
 
@@ -197,42 +196,10 @@ public class SHIsValues extends JavaPlugin {
         }
     }
 
-    /**
-     * Premier démarrage avec ce fichier : messages.yml est créé à partir des sections messages, access-messages et
-     * access-placeholders de config.yml (textes déjà en place), complétées par les textes du jar. Ces sections de
-     * config.yml ne sont plus lues ensuite.
-     */
+    /** Crée messages.yml à partir du jar s'il n'existe pas. */
     private void saveMessagesIfAbsent() {
-        File file = new File(getDataFolder(), "messages.yml");
-        if (file.exists()) {
-            return;
-        }
-        saveResource("messages.yml", false);
-        YamlConfiguration old = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "config.yml"));
-        YamlConfiguration created = YamlConfiguration.loadConfiguration(file);
-        ConfigurationSection flat = old.getConfigurationSection("messages");
-        if (flat != null) {
-            for (String key : flat.getKeys(false)) {
-                if (flat.isString(key)) {
-                    created.set(key, flat.getString(key));
-                }
-            }
-        }
-        for (String section : new String[]{"access-messages", "access-placeholders"}) {
-            ConfigurationSection source = old.getConfigurationSection(section);
-            if (source != null) {
-                for (String key : source.getKeys(false)) {
-                    if (source.isString(key)) {
-                        created.set(section + "." + key, source.getString(key));
-                    }
-                }
-            }
-        }
-        try {
-            created.save(file);
-            getLogger().info("Messages repris de config.yml dans messages.yml (ces sections de config.yml ne servent plus).");
-        } catch (IOException e) {
-            getLogger().warning("messages.yml non écrit : " + e.getMessage());
+        if (!new File(getDataFolder(), "messages.yml").exists()) {
+            saveResource("messages.yml", false);
         }
     }
 
