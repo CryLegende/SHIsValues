@@ -277,6 +277,8 @@ public class ValuesGUI implements Listener {
     /** La même vue, avec cette recherche (texte vide : aucune). Le tri de la liste entière est gardé pour le retour. */
     private State search(Player player, State from, String text) {
         String typed = text == null ? "" : text.strip();
+        // la commande et un client modifié n'ont pas la limite de la fenêtre, et le calcul grandit avec le nombre de mots
+        if (typed.length() > configManager.searchMaxLength) typed = typed.substring(0, configManager.searchMaxLength).strip();
         return sorted(player, new State(1, from.sort(), typed.isEmpty() ? null : typed, SortMode.CLOSEST, List.of()));
     }
 
