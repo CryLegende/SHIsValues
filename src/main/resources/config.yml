@@ -2,18 +2,20 @@
 #                   Configuration de SHIsValues                   #
 # ----------------------------------------------------------------#
 #
-# Menu des valeurs de blocs de SuperiorSkyblock2 (lues dans block-values/levels.yml) et placeholders d'accès d'un
-# joueur à une île (statut, permissions particulières). Les textes sont dans messages.yml.
+# Menu des valeurs de blocs de SuperiorSkyblock2 (lues dans block-values/levels.yml) : ce que vaut chaque bloc, combien
+# l'île du joueur en a posé et ce qu'ils lui donnent, une recherche par nom (réglée par recherche.yml) et trois tris.
+# Et placeholders d'accès d'un joueur à une île (statut, permissions particulières). Les messages sont dans messages.yml.
 #
 # Commandes :
-#   /shisvalues values   Ouvre le menu des valeurs (alias /shiv ; joueurs seulement).
-#   /shisvalues value    Ouvre le menu à la page de l'objet tenu en main (joueurs seulement).
-#   /shisvalues reload   Recharge config.yml, messages.yml, les valeurs de SuperiorSkyblock2 et les noms des
-#                        permissions d'île. Un fichier invalide annule le rechargement.
+#   /shisvalues values [bloc]   Ouvre le menu des valeurs, ou les blocs qui répondent à ce nom (alias /shiv ; joueurs
+#                               seulement).
+#   /shisvalues value           Ouvre le menu à la page de l'objet tenu en main (joueurs seulement).
+#   /shisvalues reload          Recharge config.yml, messages.yml, recherche.yml, les valeurs de SuperiorSkyblock2 et les
+#                               noms des permissions d'île. Un fichier invalide annule le rechargement.
 #
 # Sous-commandes de /is gérées par le plugin (SuperiorSkyblock2 traite /is normalement pour qui n'a pas le droit) :
-#   /is values   Même menu que /shisvalues values.
-#   /is value    Même menu que /shisvalues value.
+#   /is values [bloc]   Même menu que /shisvalues values.
+#   /is value           Même menu que /shisvalues value.
 #
 # Permissions :
 #   shisvalues.values          /shisvalues values (op par défaut).
@@ -25,6 +27,8 @@
 
 gui:
   title: "&8&lMenu &8| Valeurs (%page%/%max_pages%)"
+  # Titre pendant une recherche
+  title_search: "&8&lValeurs &8| Recherche (%page%/%max_pages%)"
   rows: 6 # Nombre de rangées
 
   # Slots spécifiques pour les items de valeur.
@@ -40,7 +44,11 @@ gui:
 
   # Définition des items statiques (fillers, boutons, décorations)
   # Chaque clé est un identifiant unique pour l'item.
-  # Ces items sont placés sur TOUTES les pages.
+  # Ces items sont placés sur TOUTES les pages. Un item plus bas dans la liste passe par-dessus les précédents.
+  # Actions : PREVIOUS_PAGE, NEXT_PAGE, SEARCH (fenêtre où écrire un nom de bloc), CLEAR_SEARCH (revenir à la liste
+  # entière : bouton montré seulement pendant une recherche), SORT (tri suivant).
+  # Dans leurs textes : %sort% (tri en cours), %sort_lines% (tous les tris, un par ligne), %search% (texte cherché),
+  # %results% (nombre de blocs trouvés).
   items:
     previous_button:
       enabled: true
@@ -61,23 +69,106 @@ gui:
       material: "BLACK_STAINED_GLASS_PANE"
       name: " " # Nom vide pour un filler
       lore: []
-      slots: [0,1,2,3,4,5,6,7,8,38,39,40,41,42,45,46,47,49,51,52,53] # Remplir toute la première ligne
+      slots: [0,1,2,3,4,5,6,7,8,38,39,40,41,42,45,47,49,51,53] # Remplir toute la première ligne
     side_borders:
       enabled: true
       material: "GRAY_STAINED_GLASS_PANE"
       name: " "
       lore: []
       slots: [9,10,16,17,18,19,25,26,27,28,34,35,36,37,43,44] # Slots pour les bordures latérales
+    search_button:
+      enabled: true
+      material: SPYGLASS
+      name: "&eRechercher"
+      lore:
+        - ""
+        - "&8&l« &7Trouvez un bloc par son &enom&7,"
+        - "&7même mal écrit &8&l»"
+        - ""
+        - "&7&o(( &e&oCliquez pour chercher &7&o))"
+      slots:
+        - 46
+      action: SEARCH
+    clear_search_button:
+      enabled: true
+      material: BARRIER
+      name: "&cEffacer la recherche"
+      lore:
+        - ""
+        - "&8&l« &f%search%"
+        - "&7Blocs trouvés : &e%results% &8&l»"
+        - ""
+        - "&7&o(( &c&oCliquez pour revoir toute la liste &7&o))"
+      slots:
+        - 47
+      action: CLEAR_SEARCH
+    sort_button:
+      enabled: true
+      material: HOPPER
+      name: "&eTri : &f%sort%"
+      lore:
+        - ""
+        - "%sort_lines%"
+        - ""
+        - "&7&o(( &e&oCliquez pour changer de tri &7&o))"
+      slots:
+        - 52
+      action: SORT
 
+  # Tris proposés par le bouton, dans l'ordre des clics. Le tri choisi reste d'une page à l'autre, jusqu'à la fermeture.
+  sorts:
+    # Pendant une recherche : le mieux trouvé d'abord
+    closest: "les plus proches"
+    value: "du plus cher au moins cher"
+    # Seulement pour un joueur qui a une île
+    placed: "les plus posés sur votre île"
+    name: "par ordre alphabétique"
+    # Ligne de %sort_lines% : tri en cours, puis les autres
+    line_current: "&8&l ▪ &a%sort%"
+    line_other: "&8&l ▪ &7%sort%"
 
-  # Configuration pour les items représentant les valeurs des blocs
+  # Sons entendus par le joueur seul : NOM volume hauteur ; vide, aucun son.
+  sounds:
+    page: ITEM_BOOK_PAGE_TURN 0.8 1
+    click: UI_BUTTON_CLICK 0.25 1
+
+  # Recherche sans résultat
+  no_result_item:
+    enabled: true
+    material: BARRIER
+    name: "&cAucun bloc trouvé"
+    lore:
+      - ""
+      - "&8&l« &7Aucun bloc du menu ne ressemble"
+      - "&7à &f%search% &8&l»"
+    slots:
+      - 22
+
+  # Configuration pour les items représentant les valeurs des blocs.
+  # %value% et %value_word% : ce que vaut le bloc, « niveau » ou « niveaux ». %count% : blocs posés sur l'île du joueur,
+  # d'après SuperiorSkyblock2 (blocs et spawners empilés compris). %levels% et %levels_word% : ce qu'ils donnent.
+  # %share% : leur part dans le niveau des blocs de l'île (« 4 % », « moins de 1 % »).
   block_value_item:
+    # Taille de la pile montrée, 64 au plus
     amount: "%superior_island_count_{material_id}%"
     lore:
-      - "&fCe bloc vaut &e%value% &fniveaux d'île"
+      - "&7Vaut &e%value% %value_word% &7d'île"
+    # Lignes en plus quand le joueur a une île et que ce bloc y est posé
+    island_lore:
       - ""
-      - "&f• &7Quantité: &f%superior_island_count_{material_id}%x"
+      - "&8&l ▪ &7Posés sur votre île : &a%count%"
+      - "&8&l ▪ &7Ils donnent &a%levels% %levels_word%&7, &a%share% &7du total"
+    # Lignes en plus quand le joueur a une île mais pas ce bloc
+    island_lore_none:
       - ""
+      - "&8&l ▪ &7Aucun posé sur votre île"
+
+# Recherche d'un bloc (les mots et les fautes acceptées sont réglés dans recherche.yml)
+search:
+  # Longueur maximale du texte tapé
+  max_length: 40
+  # Première version de client qui reçoit la fenêtre de recherche (771 : 1.21.6) ; les autres cherchent par la commande
+  dialog_min_protocol: 771
 
 # Fichier des valeurs de blocs de SuperiorSkyblock2, relatif à la racine du serveur.
 superior_skyblock_values_path: "plugins/SuperiorSkyblock2/block-values/levels.yml"

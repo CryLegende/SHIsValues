@@ -56,7 +56,11 @@ public class ValuesCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(configManager.playerOnlyMsg);
                     return true;
                 }
-                valuesGUI.openValuesInventory(player, 1);
+                if (args.length > 1) {
+                    valuesGUI.openSearch(player, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
+                } else {
+                    valuesGUI.openValuesInventory(player, 1);
+                }
             }
             case "value" -> {
                 if (!(sender instanceof Player player)) {

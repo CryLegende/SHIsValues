@@ -5,12 +5,13 @@ api-version: '1.20'
 author: Cry_Legende
 description: Affiche les valeurs des blocs de SuperiorSkyblock2 dans un menu.
 depend: [SuperiorSkyblock2]
-softdepend: [PlaceholderAPI]
+# ViaVersion : version du client, la recherche passe par la commande pour ceux d'avant 1.21.6
+softdepend: [PlaceholderAPI, ViaVersion]
 
 commands:
   shisvalues:
     description: Valeurs des blocs d'île (menu) et administration de SHIsValues.
-    usage: /<command> <values|value|reload>
+    usage: /<command> <values [bloc]|value|reload>
     aliases: [shiv]
     # Les sous-commandes et leurs droits sont gérés dans le code
 
@@ -33,5 +34,5 @@ permissions:
     children:
       shisvalues.admin.reload: true
   shisvalues.admin.reload:
-    description: Recharger config.yml, messages.yml et les valeurs de blocs.
+    description: Recharger config.yml, messages.yml, recherche.yml et les valeurs de blocs.
     default: false

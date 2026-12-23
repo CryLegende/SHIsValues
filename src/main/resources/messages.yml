@@ -12,6 +12,19 @@ ssb2_values_error: "&7&l« &c&lSH &8&l» &7Une erreur est survenue lors de la le
 no_value_slots_configured: "&7&l« &c&lSH &8&l» &7Aucun slot n'est configuré pour les items de valeur et le remplissage automatique n'a trouvé aucun slot. &cVérifiez la configuration du GUI&7."
 no_values_to_display: "&7&l« &e&lSH &8&l» &7Il n'y a aucune valeur de bloc à afficher pour le moment."
 
+# Fenêtre de recherche du menu des valeurs : titre et texte (une ligne par entrée), nom du champ, boutons
+search_dialog:
+  title:
+    - "&7&l« &e&lSkyHand &8&l»"
+    - "&fChercher un bloc"
+  body:
+    - "&7Écrivez son nom, même mal écrit."
+  field: "&7Bloc"
+  submit: "&aChercher"
+  cancel: "&cRetour"
+# La même recherche pour un client d'avant 1.21.6, qui n'affiche pas de fenêtre
+search_command: "&7&l« &e&lSH &8&l» &7Cherchez avec &e/is values <nom du bloc>&7."
+
 # /shisvalues reload
 config_reloaded: "&7&l« &a&lSH &8&l» &7Configuration de SHIsValues rechargée &aavec succès&7."
 reload_failed: "&7&l« &c&lSH &8&l» &7Rechargement annulé : &c%file% &7est illisible (&c%error%&7). L'ancienne configuration est gardée."

@@ -4,6 +4,8 @@ import org.Cry_Legende.sHIsValues.commands.ValuesCommand;
 import org.Cry_Legende.sHIsValues.listeners.IslandSubcommandListener;
 import org.Cry_Legende.sHIsValues.managers.ConfigManager;
 import org.Cry_Legende.sHIsValues.managers.ValuesManager;
+import org.Cry_Legende.sHIsValues.recherche.RechercheBlocs;
+import org.Cry_Legende.sHIsValues.utils.BlockValue;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -17,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public class SHIsValues extends JavaPlugin {
 
@@ -24,10 +27,12 @@ public class SHIsValues extends JavaPlugin {
     private ConfigManager configManager;
     private ValuesManager valuesManager;
     private ValuesGUI valuesGUI;
+    private RechercheBlocs search;
     private org.Cry_Legende.sHIsValues.access.NomsPermissions nomsPermissions;
     // Lus par les fils de région et par PlaceholderAPI, remplacés d'un bloc par le rechargement
     private volatile FileConfiguration settings;
     private volatile FileConfiguration messages;
+    private volatile YamlConfiguration searchSettings;
     /** Retire l'expansion PlaceholderAPI à l'arrêt (rechargement à chaud : sinon l'ancienne instance resterait servie). */
     private Runnable unhookPlaceholders;
 
@@ -77,8 +82,10 @@ public class SHIsValues extends JavaPlugin {
             getLogger().severe("Fichier " + e.getFile() + " illisible, valeurs du jar utilisées : " + e.getMessage());
             settings = bundled("config.yml");
             messages = bundled("messages.yml");
+            searchSettings = bundled(SEARCH_FILE);
             configManager.parse();
         }
+        search = new RechercheBlocs(this, searchSettings);
 
         // Gestionnaire des valeurs des blocs
         valuesManager = new ValuesManager(this);
@@ -86,6 +93,15 @@ public class SHIsValues extends JavaPlugin {
             // Le message d'erreur est déjà loggué dans ValuesManager
             getLogger().severe("Échec du chargement des valeurs de blocs. Le plugin pourrait ne pas fonctionner comme prévu.");
         }
+        // Hors du fil principal : la recherche est prête avant la première demande, et les noms du jeu sont refaits
+        // (téléchargement chez Mojang) si le serveur a changé de version
+        List<BlockValue> blocks = valuesManager.getBlockValues();
+        getServer().getScheduler().runTaskAsynchronously(this, () -> {
+            search.preparer(blocks);
+            if (search.mettreAJour()) {
+                search.preparer(blocks);
+            }
+        });
 
         // Initialisation du gestionnaire de GUI
         valuesGUI = new ValuesGUI(this);
@@ -141,6 +157,11 @@ public class SHIsValues extends JavaPlugin {
         return valuesGUI;
     }
 
+    /** Recherche d'un bloc par son nom (recherche.yml). */
+    public RechercheBlocs getSearch() {
+        return search;
+    }
+
     public boolean isPlaceholderApiHooked() {
         return placeholderApiHooked;
     }
@@ -156,29 +177,34 @@ public class SHIsValues extends JavaPlugin {
         return messages;
     }
 
+    private static final String SEARCH_FILE = "recherche.yml";
+
     /**
-     * Lit config.yml et messages.yml sans rien remplacer : si l'un des deux est invalide, l'ancienne configuration
-     * reste en place. Les fichiers lus sont appliqués par {@link #applyFiles}.
+     * Lit config.yml, messages.yml et recherche.yml sans rien remplacer : si l'un d'eux est invalide, l'ancienne
+     * configuration reste en place. Les fichiers lus sont appliqués par {@link #applyFiles}.
      */
-    public FileConfiguration[] readFiles() throws ConfigException {
-        return new FileConfiguration[]{readYaml("config.yml"), readYaml("messages.yml")};
+    public YamlConfiguration[] readFiles() throws ConfigException {
+        return new YamlConfiguration[]{readYaml("config.yml", "gui.items"), readYaml("messages.yml"), readYaml(SEARCH_FILE, "synonymes")};
     }
 
-    public void applyFiles(FileConfiguration[] files) {
+    public void applyFiles(YamlConfiguration[] files) {
         settings = files[0];
         messages = files[1];
+        searchSettings = files[2];
+        if (search != null) {
+            search.regler(searchSettings);
+        }
     }
-
-    /** Sections de contenu de config.yml : les objets d'exemple du jar n'y sont jamais recopiés. */
-    private static final String[] CONFIG_CONTENTS = {"gui.items"};
 
     /**
      * Lit un fichier du dossier du plugin et y ajoute les options nouvelles du jar (texte et commentaires recopiés, rien
      * d'autre ne change) ; une option encore absente prend la valeur du jar.
+     *
+     * @param contents sections de contenu : les entrées d'exemple du jar n'y sont jamais recopiées
      */
-    private YamlConfiguration readYaml(String name) throws ConfigException {
+    private YamlConfiguration readYaml(String name, String... contents) throws ConfigException {
         try {
-            return FichierConfig.charger(this, name, "config.yml".equals(name) ? CONFIG_CONTENTS : new String[0]);
+            return FichierConfig.charger(this, name, contents);
         } catch (IOException | InvalidConfigurationException e) {
             // FichierConfig nomme déjà le fichier : la raison vient de l'analyseur
             Throwable cause = e instanceof InvalidConfigurationException && e.getCause() != null ? e.getCause() : e;

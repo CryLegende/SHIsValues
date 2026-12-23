@@ -4,12 +4,15 @@ import org.Cry_Legende.sHIsValues.Couleurs;
 import org.Cry_Legende.sHIsValues.NomsJeu;
 import org.Cry_Legende.sHIsValues.SHIsValues;
 import org.Cry_Legende.sHIsValues.utils.GuiItemConfig;
+import org.Cry_Legende.sHIsValues.utils.GuiSound;
+import org.Cry_Legende.sHIsValues.utils.SortMode;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -17,6 +20,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import net.kyori.adventure.text.Component;
 
 /**
  * Réglages lus dans config.yml et messages.yml. Un rechargement construit des valeurs neuves et les met en place d'un
@@ -27,10 +32,11 @@ public class ConfigManager {
     /**
      * Disposition du menu, calculée une fois par chargement : {@code size} cases, {@code valueSlots} = cases des
      * valeurs de blocs dans l'ordre de remplissage, {@code statics} = objets fixes activés dans l'ordre du fichier
-     * (le suivant écrase le précédent sur une case commune), {@code actions} = action du bouton de chaque case.
+     * (le suivant écrase le précédent sur une case commune), {@code actions} = action du bouton de chaque case,
+     * {@code searching} = objets montrés seulement pendant une recherche, à la place de ce qu'il y a dessous.
      */
     public record Layout(int size, int[] valueSlots, List<GuiItemConfig> statics, Map<Integer, String> actions,
-                         boolean hasConfiguredStatics) {
+                         List<GuiItemConfig> searching, boolean hasConfiguredStatics) {
 
         public int perPage() {
             return valueSlots.length;
@@ -43,10 +49,29 @@ public class ConfigManager {
         }
     }
 
+    /** Action d'un bouton : ouvrir la recherche, l'effacer (bouton montré seulement pendant une recherche), changer le tri. */
+    public static final String SEARCH = "SEARCH";
+    public static final String CLEAR_SEARCH = "CLEAR_SEARCH";
+    public static final String SORT = "SORT";
+
     private final SHIsValues plugin;
 
     // GUI Settings
     public volatile String guiTitle;
+    /** Titre pendant une recherche. */
+    public volatile String guiTitleSearch;
+    /** Nom de chaque tri, et sa ligne dans le bouton : celle du tri en cours, celle des autres. */
+    public volatile Map<SortMode, String> sortNames = Map.of();
+    public volatile String sortLineCurrent, sortLineOther;
+    /** Lignes d'un bloc en plus de {@link #blockValueItemLore} pour qui a une île : bloc posé, puis bloc jamais posé. */
+    public volatile List<String> islandLore, islandLoreNone;
+    /** Objet montré quand une recherche ne trouve rien, et sa case. */
+    public volatile GuiItemConfig noResultItem;
+    /** Son d'un changement de page, et d'un clic sur un bouton. */
+    public volatile GuiSound pageSound, clickSound;
+    public volatile int searchMaxLength;
+    /** Première version de client qui sait afficher une fenêtre native (771 : 1.21.6). */
+    public volatile int dialogMinProtocol;
     public volatile int guiRows;
     public volatile List<String> blockValueItemLore;
     public volatile String blockValueItemAmount; // Chaîne pour la quantité, peut être un placeholder
@@ -85,6 +110,18 @@ public class ConfigManager {
         FileConfiguration messages = plugin.getMessages();
 
         guiTitle = plugin.color(config.getString("gui.title", "&2Valeurs des Blocs (Page %page%/%max_pages%)"));
+        guiTitleSearch = plugin.color(config.getString("gui.title_search"));
+        Map<SortMode, String> names = new EnumMap<>(SortMode.class);
+        for (SortMode mode : SortMode.values()) {
+            names.put(mode, plugin.color(config.getString("gui.sorts." + mode.key())));
+        }
+        sortNames = Collections.unmodifiableMap(names);
+        sortLineCurrent = plugin.color(config.getString("gui.sorts.line_current"));
+        sortLineOther = plugin.color(config.getString("gui.sorts.line_other"));
+        pageSound = GuiSound.read(plugin, "gui.sounds.page", config.getString("gui.sounds.page"));
+        clickSound = GuiSound.read(plugin, "gui.sounds.click", config.getString("gui.sounds.click"));
+        searchMaxLength = Math.clamp(config.getInt("search.max_length", 40), 3, 100);
+        dialogMinProtocol = config.getInt("search.dialog_min_protocol", 771);
         guiRows = Math.max(1, Math.min(6, config.getInt("gui.rows", 6)));
 
         // Objets statiques du menu, dans l'ordre du fichier
@@ -94,26 +131,18 @@ public class ConfigManager {
             for (String key : itemsSection.getKeys(false)) {
                 ConfigurationSection itemConfig = itemsSection.getConfigurationSection(key);
                 if (itemConfig == null) continue;
-
-                boolean enabled = itemConfig.getBoolean("enabled", true);
-                Material material = NomsJeu.materiau(itemConfig.getString("material", "STONE"), null, null);
-                if (material == null) {
-                    plugin.getLogger().warning("Matériau invalide '" + itemConfig.getString("material") + "' pour l'item statique '" + key + "'. Utilisation de STONE par défaut.");
-                    material = Material.STONE;
-                }
-                String name = plugin.color(itemConfig.getString("name", " "));
-                List<String> lore = itemConfig.getStringList("lore").stream().map(plugin::color).collect(Collectors.toList());
-                List<Integer> slots = itemConfig.getIntegerList("slots");
-                String action = itemConfig.getString("action");
-
-                statics.put(key, new GuiItemConfig(key, enabled, material, name, lore, slots, action));
+                statics.put(key, readItem(key, itemConfig));
             }
         }
         layout = buildLayout(config, statics);
+        ConfigurationSection noResult = config.getConfigurationSection("gui.no_result_item");
+        noResultItem = noResult == null ? null : readItem("no_result_item", noResult);
 
         // Configuration pour block_value_item
         blockValueItemLore = config.getStringList("gui.block_value_item.lore").stream().map(plugin::color).collect(Collectors.toUnmodifiableList());
         blockValueItemAmount = config.getString("gui.block_value_item.amount", "1");
+        islandLore = config.getStringList("gui.block_value_item.island_lore").stream().map(plugin::color).collect(Collectors.toUnmodifiableList());
+        islandLoreNone = config.getStringList("gui.block_value_item.island_lore_none").stream().map(plugin::color).collect(Collectors.toUnmodifiableList());
 
         // Messages
         noPermissionMsg = plugin.color(messages.getString("no_permission"));
@@ -130,17 +159,37 @@ public class ConfigManager {
         ssb2PermissionsPath = config.getString("superior_skyblock_permissions_path", "plugins/SuperiorSkyblock2/menus/permissions.yml");
     }
 
+    private GuiItemConfig readItem(String key, ConfigurationSection itemConfig) {
+        boolean enabled = itemConfig.getBoolean("enabled", true);
+        Material material = NomsJeu.materiau(itemConfig.getString("material", "STONE"), null, null);
+        if (material == null) {
+            plugin.getLogger().warning("Matériau invalide '" + itemConfig.getString("material") + "' pour l'item statique '" + key + "'. Utilisation de STONE par défaut.");
+            material = Material.STONE;
+        }
+        String name = plugin.color(itemConfig.getString("name", " "));
+        List<String> lore = itemConfig.getStringList("lore").stream().map(plugin::color).collect(Collectors.toList());
+        List<Integer> slots = itemConfig.getIntegerList("slots");
+        String action = itemConfig.getString("action");
+        return new GuiItemConfig(key, enabled, material, name, lore, slots, action);
+    }
+
     /**
      * Place les objets statiques puis les cases des valeurs. Les cases en conflit ou hors du menu sont signalées ici,
      * une fois par chargement (et non à chaque ouverture du menu).
      */
     private Layout buildLayout(FileConfiguration config, Map<String, GuiItemConfig> allStatics) {
         int size = guiRows * 9;
+        List<GuiItemConfig> searching = new ArrayList<>();
         List<GuiItemConfig> enabled = new ArrayList<>();
         Map<Integer, Material> placed = new LinkedHashMap<>();
         Map<Integer, String> actions = new LinkedHashMap<>();
         for (GuiItemConfig item : allStatics.values()) {
             if (!item.isEnabled()) continue;
+            if (CLEAR_SEARCH.equalsIgnoreCase(item.getAction())) {
+                // Posé par-dessus les autres seulement pendant une recherche : sa case garde son décor le reste du temps
+                searching.add(item);
+                continue;
+            }
             enabled.add(item);
             String action = item.getAction() == null ? null : item.getAction().toUpperCase(Locale.ROOT);
             for (int slot : item.getSlots()) {
@@ -181,7 +230,7 @@ public class ConfigManager {
             }
         }
         int[] slots = valueSlots.stream().mapToInt(Integer::intValue).toArray();
-        return new Layout(size, slots, List.copyOf(enabled), Collections.unmodifiableMap(actions), !allStatics.isEmpty());
+        return new Layout(size, slots, List.copyOf(enabled), Collections.unmodifiableMap(actions), List.copyOf(searching), !allStatics.isEmpty());
     }
 
     /** Texte de messages.yml, couleurs appliquées ; les paires de remplacements sont (placeholder, valeur). */
@@ -194,6 +243,11 @@ public class ConfigManager {
             text = text.replace(replacements[i], replacements[i + 1]);
         }
         return plugin.color(text);
+    }
+
+    /** Lignes de messages.yml en composants ; vide si la liste est vide. */
+    public List<Component> messageLines(String key) {
+        return plugin.getMessages().getStringList(key).stream().map(line -> Couleurs.composant(plugin.color(line))).toList();
     }
 
     /** Rechargement complet (commande reload) : config.yml et messages.yml, sans rien appliquer en cas d'erreur. */

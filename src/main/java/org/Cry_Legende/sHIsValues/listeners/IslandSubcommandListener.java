@@ -49,7 +49,13 @@ public class IslandSubcommandListener implements Listener {
                     return; // SuperiorSkyblock2 ou un autre plugin gère la commande
                 }
                 event.setCancelled(true);
-                valuesGUI.openValuesInventory(player, 1);
+                // « /is values pierre taillée » : les blocs qui y répondent
+                String text = end < 0 ? "" : rawMessage.substring(end).strip();
+                if (text.isEmpty()) {
+                    valuesGUI.openValuesInventory(player, 1);
+                } else {
+                    valuesGUI.openSearch(player, text);
+                }
                 player.sendMessage(configManager.guiOpenedMsg);
             }
             case "value" -> {
