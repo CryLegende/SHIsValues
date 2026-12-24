@@ -21,12 +21,10 @@ public class IslandSubcommandListener implements Listener {
 
     private static final String PREFIX = "/is ";
 
-    private final SHIsValues plugin;
     private final ConfigManager configManager;
     private final ValuesGUI valuesGUI;
 
     public IslandSubcommandListener(SHIsValues plugin) {
-        this.plugin = plugin;
         this.configManager = plugin.getConfigManager();
         this.valuesGUI = plugin.getValuesGUI();
     }

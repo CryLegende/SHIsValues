@@ -13,6 +13,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.Cry_Legende.sHIsValues.managers.ConfigManager;
 import org.Cry_Legende.socle.DialogBlindness;
+import org.Cry_Legende.socle.ViaSupport;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -43,15 +44,9 @@ public final class SearchDialog {
 
     /** Le client du joueur sait-il afficher une fenêtre native ? */
     private boolean supports(Player player) {
-        if (!Bukkit.getPluginManager().isPluginEnabled("ViaVersion")) {
-            return true;
-        }
-        try {
-            int protocol = LienVia.protocole(player);
-            return protocol == 0 || protocol >= plugin.getConfigManager().dialogMinProtocol;
-        } catch (LinkageError e) {
-            return true;
-        }
+        // 0 : sans ViaVersion, tous les clients ont la version du serveur
+        int protocol = ViaSupport.protocol(player);
+        return protocol == 0 || protocol >= plugin.getConfigManager().dialogMinProtocol;
     }
 
     /**

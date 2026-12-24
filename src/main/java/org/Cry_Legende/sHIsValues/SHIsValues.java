@@ -7,15 +7,13 @@ import org.Cry_Legende.sHIsValues.managers.ValuesManager;
 import org.Cry_Legende.sHIsValues.recherche.RechercheBlocs;
 import org.Cry_Legende.sHIsValues.utils.BlockValue;
 import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.permissions.Permission;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -24,7 +22,6 @@ import java.util.List;
 
 public class SHIsValues extends JavaPlugin {
 
-    private static SHIsValues instance;
     private ConfigManager configManager;
     private ValuesManager valuesManager;
     private ValuesGUI valuesGUI;
@@ -58,15 +55,7 @@ public class SHIsValues extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        instance = this;
-
-        // Permissions du plugin.yml : un chargement à chaud ne les enregistre pas toujours
-        PluginManager pm = getServer().getPluginManager();
-        for (Permission permission : getPluginMeta().getPermissions()) {
-            if (pm.getPermission(permission.getName()) == null) {
-                pm.addPermission(permission);
-            }
-        }
+        Socle.demarrer(this);
 
         // Vérifier PlaceholderAPI
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -74,8 +63,6 @@ public class SHIsValues extends JavaPlugin {
         }
 
         // Configuration
-        saveDefaultConfig(); // Crée config.yml s'il n'existe pas
-        saveMessagesIfAbsent();
         configManager = new ConfigManager(this);
         try {
             configManager.loadConfig();
@@ -139,11 +126,6 @@ public class SHIsValues extends JavaPlugin {
             unhookPlaceholders.run();
             unhookPlaceholders = null;
         }
-    }
-
-    // Getters pour que d'autres classes puissent accéder à ces instances
-    public static SHIsValues getInstance() {
-        return instance;
     }
 
     public ConfigManager getConfigManager() {
@@ -220,13 +202,6 @@ public class SHIsValues extends JavaPlugin {
                 : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
         } catch (IOException e) {
             return new YamlConfiguration();
-        }
-    }
-
-    /** Crée messages.yml à partir du jar s'il n'existe pas. */
-    private void saveMessagesIfAbsent() {
-        if (!new File(getDataFolder(), "messages.yml").exists()) {
-            saveResource("messages.yml", false);
         }
     }
 

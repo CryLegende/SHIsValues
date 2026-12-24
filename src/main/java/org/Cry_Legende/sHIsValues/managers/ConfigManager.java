@@ -150,8 +150,6 @@ public class ConfigManager {
         playerOnlyMsg = plugin.color(messages.getString("player_only"));
         guiOpenedMsg = plugin.color(messages.getString("gui_opened"));
         itemNotFoundMsg = plugin.color(messages.getString("item_not_found_in_values"));
-        ssb2ValuesNotFoundMsg = plugin.color(messages.getString("ssb2_values_not_found"));
-        ssb2ValuesErrorMsg = plugin.color(messages.getString("ssb2_values_error"));
         configReloadedMsg = plugin.color(messages.getString("config_reloaded"));
         noValueSlotsConfiguredMsg = plugin.color(messages.getString("no_value_slots_configured"));
         noValuesToDisplayMsg = plugin.color(messages.getString("no_values_to_display"));
