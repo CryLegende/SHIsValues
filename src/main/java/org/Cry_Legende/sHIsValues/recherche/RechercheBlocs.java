@@ -1,15 +1,14 @@
 package org.Cry_Legende.sHIsValues.recherche;
 
 import org.Cry_Legende.sHIsValues.utils.BlockValue;
+import org.Cry_Legende.socle.noms.FichiersDuJeu;
+import org.Cry_Legende.socle.noms.NomsObjets;
+import org.Cry_Legende.socle.noms.RechercheFloue;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -46,16 +45,7 @@ public final class RechercheBlocs {
     }
 
     private void mettre(RechercheFloue moteur) {
-        reglage = new Reglage(moteur, noms("noms.yml"), noms("noms-anglais.yml"), new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
-    }
-
-    private NomsObjets noms(String fichier) {
-        try (Reader lecteur = Files.newBufferedReader(FichiersDuJeu.dossier(plugin).resolve(fichier), StandardCharsets.UTF_8)) {
-            return NomsObjets.charger(lecteur);
-        } catch (IOException | IllegalArgumentException e) {
-            plugin.getLogger().warning("assets/" + fichier + " illisible (" + e.getMessage() + ") : la recherche ne connaît que les identifiants.");
-            return NomsObjets.charger(new StringReader(""));
-        }
+        reglage = new Reglage(moteur, FichiersDuJeu.lire(plugin, FichiersDuJeu.FRANCAIS), FichiersDuJeu.lire(plugin, FichiersDuJeu.ANGLAIS), new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
     }
 
     /**
@@ -64,23 +54,10 @@ public final class RechercheBlocs {
      * @return vrai si les noms viennent de changer
      */
     public boolean mettreAJour() {
-        if (!FichiersDuJeu.aRefaire(plugin)) {
-            return false;
-        }
-        String version = FichiersDuJeu.versionDuServeur();
-        plugin.getLogger().info("Fichiers du jeu : passage à la version " + version + ", noms refaits en arrière-plan.");
-        try {
-            FichiersDuJeu.refaire(plugin);
-        } catch (IOException | InterruptedException | RuntimeException e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
-            plugin.getLogger().warning("Fichiers du jeu " + version + " non refaits (" + (e.getMessage() == null ? e.getClass().getSimpleName()
-                : e.getMessage()) + ") : ceux d'avant restent, nouvel essai au prochain démarrage.");
+        if (!FichiersDuJeu.mettreAJour(plugin)) {
             return false;
         }
         mettre(reglage.moteur());
-        plugin.getLogger().info("Fichiers du jeu " + version + " en place.");
         return true;
     }
 
