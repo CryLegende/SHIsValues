@@ -1,6 +1,5 @@
 package org.Cry_Legende.sHIsValues;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import org.Cry_Legende.sHIsValues.managers.ConfigManager;
 import org.Cry_Legende.sHIsValues.managers.ValuesManager;
@@ -9,6 +8,7 @@ import org.Cry_Legende.sHIsValues.utils.BlockValue;
 import org.Cry_Legende.sHIsValues.utils.GuiItemConfig;
 import org.Cry_Legende.sHIsValues.utils.IslandCounts;
 import org.Cry_Legende.sHIsValues.utils.SortMode;
+import org.Cry_Legende.socle.Variables;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -145,13 +145,13 @@ public class ValuesGUI implements Listener {
             List<Component> lore = new ArrayList<>(itemConfig.getLore().size());
             for (String line : itemConfig.getLore()) {
                 // PlaceholderAPI d'abord : ce que le joueur a tapé n'est jamais lu comme un placeholder
-                String text = fill(papi && line.indexOf('%') >= 0 ? PlaceholderAPI.setPlaceholders(player, line) : line, values);
+                String text = fill(papi && line.indexOf('%') >= 0 ? Variables.remplacer(player, line) : line, values);
                 for (String part : text.split("\n", -1)) {
                     lore.add(Couleurs.objet(part));
                 }
             }
             String name = itemConfig.getName();
-            meta.displayName(Couleurs.objet(fill(papi && name.indexOf('%') >= 0 ? PlaceholderAPI.setPlaceholders(player, name) : name, values)));
+            meta.displayName(Couleurs.objet(fill(papi && name.indexOf('%') >= 0 ? Variables.remplacer(player, name) : name, values)));
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES); // Cacher les attributs
             itemStack.setItemMeta(meta);
@@ -223,7 +223,7 @@ public class ValuesGUI implements Listener {
 
         String amountText = configManager.blockValueItemAmount.replace(COUNT_TOKEN, Long.toString(count));
         if (papi && amountText.indexOf('%') >= 0) {
-            amountText = PlaceholderAPI.setPlaceholders(player, amountText);
+            amountText = Variables.remplacer(player, amountText);
         }
         double raw = nombre(amountText);
         if (!Double.isNaN(raw)) {
@@ -257,7 +257,7 @@ public class ValuesGUI implements Listener {
             for (String loreLineTemplate : template) {
                 String processedLine = fill(loreLineTemplate, values);
                 if (papi && processedLine.indexOf('%') >= 0) {
-                    processedLine = PlaceholderAPI.setPlaceholders(player, processedLine);
+                    processedLine = Variables.remplacer(player, processedLine);
                 }
                 finalLore.add(Couleurs.objet(processedLine));
             }
@@ -378,7 +378,7 @@ public class ValuesGUI implements Listener {
             .replace("%page%", String.valueOf(page))
             .replace("%max_pages%", String.valueOf(maxPages));
         if (plugin.isPlaceholderApiHooked() && title.indexOf('%') >= 0) {
-            title = PlaceholderAPI.setPlaceholders(player, title);
+            title = Variables.remplacer(player, title);
         }
         ValuesHolder holder = new ValuesHolder(state.page(page));
         Inventory finalGui = Bukkit.createInventory(holder, gui.length, Couleurs.composant(title));
