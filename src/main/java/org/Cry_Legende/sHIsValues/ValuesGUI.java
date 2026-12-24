@@ -179,15 +179,19 @@ public class ValuesGUI implements Listener {
         return VALUE_FORMAT.get().format(value);
     }
 
-    /** « niveau » ou « niveaux » : le pluriel commence à 2. */
-    static String levelWord(double value) {
-        return Math.abs(value) >= 2 ? "niveaux" : "niveau";
+    /** Le pluriel commence à 2. */
+    static boolean plural(double value) {
+        return Math.abs(value) >= 2;
     }
 
-    /** Part d'un tout, en pourcentage entier ; « moins de 1 % » pour une part minuscule. */
-    static String share(double part, double total) {
+    private String levelWord(double value) {
+        return plural(value) ? configManager.levelsWord : configManager.levelWord;
+    }
+
+    /** Part d'un tout, en pourcentage entier ; {@code tiny} pour une part de moins de 1 %. */
+    static String share(double part, double total, String tiny) {
         double percent = total <= 0 ? 0 : part * 100 / total;
-        return percent > 0 && percent < 1 ? "moins de 1 %" : Math.round(Math.min(100, percent)) + " %";
+        return percent > 0 && percent < 1 ? tiny : Math.round(Math.min(100, percent)) + " %";
     }
 
     /** Nombre lu dans un texte, NaN si ce n'en est pas un (aucune exception pour les textes évidents : « Aucune île »...). */
@@ -245,7 +249,7 @@ public class ValuesGUI implements Listener {
             values.put("%count%", formatValue(count));
             values.put("%levels%", formatValue(Math.round(levels * 100) / 100.0));
             values.put("%levels_word%", levelWord(levels));
-            values.put("%share%", counts == null ? "" : share(levels, counts.level()));
+            values.put("%share%", counts == null ? "" : share(levels, counts.level(), configManager.tinyShare));
             values.put("%material_id%", material.name());
             values.put("{value}", formatValue(value));
             values.put("{material_id}", material.name());

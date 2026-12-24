@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ValuesGUITest {
@@ -44,18 +45,20 @@ class ValuesGUITest {
         assertEquals("1 240", ValuesGUI.formatValue(1240));
         assertEquals("1 234 567,5", ValuesGUI.formatValue(1234567.5));
         assertEquals("0", ValuesGUI.formatValue(0));
-        assertEquals("niveau", ValuesGUI.levelWord(1.5));
-        assertEquals("niveaux", ValuesGUI.levelWord(2));
+        assertFalse(ValuesGUI.plural(1.5));
+        assertTrue(ValuesGUI.plural(2));
+        assertTrue(ValuesGUI.plural(-400));
     }
 
     @Test
     void partDuNiveau() {
-        assertEquals("25 %", ValuesGUI.share(25, 100));
-        assertEquals("moins de 1 %", ValuesGUI.share(0.3, 100));
-        assertEquals("0 %", ValuesGUI.share(0, 100));
+        String tiny = "moins de 1 %";
+        assertEquals("25 %", ValuesGUI.share(25, 100, tiny));
+        assertEquals(tiny, ValuesGUI.share(0.3, 100, tiny));
+        assertEquals("0 %", ValuesGUI.share(0, 100, tiny));
         // Île sans niveau, ou niveau arrondi sous la somme de ses blocs
-        assertEquals("0 %", ValuesGUI.share(3, 0));
-        assertEquals("100 %", ValuesGUI.share(3.4, 3));
+        assertEquals("0 %", ValuesGUI.share(3, 0, tiny));
+        assertEquals("100 %", ValuesGUI.share(3.4, 3, tiny));
     }
 
     @Test

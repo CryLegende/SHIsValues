@@ -7,10 +7,16 @@ player_only: "&7&l« &c&lSH &8&l» &7Cette commande ne peut être exécutée que
 usage: "&7&l« &e&lSH &8&l» &7Utilisation : &e/shisvalues &7<&e%subcommands%&7>"
 gui_opened: "&7&l« &a&lSH &8&l» &7Ouverture du menu des &avaleurs&7..."
 item_not_found_in_values: "&7&l« &c&lSH &8&l» &7L'item que vous tenez n'a pas de valeur définie ou n'a pas pu être trouvé."
-ssb2_values_not_found: "&7&l« &c&lSH &8&l» &7Impossible de charger les valeurs des blocs depuis &cSuperiorSkyblock2&7. Le fichier est-il présent ?"
-ssb2_values_error: "&7&l« &c&lSH &8&l» &7Une erreur est survenue lors de la lecture des valeurs de &cSuperiorSkyblock2&7."
 no_value_slots_configured: "&7&l« &c&lSH &8&l» &7Aucun slot n'est configuré pour les items de valeur et le remplissage automatique n'a trouvé aucun slot. &cVérifiez la configuration du GUI&7."
 no_values_to_display: "&7&l« &e&lSH &8&l» &7Il n'y a aucune valeur de bloc à afficher pour le moment."
+
+# Mots des lignes d'un bloc dans le menu (config.yml, gui.block_value_item)
+block_words:
+  # %value_word% et %levels_word% : au singulier, puis à partir de 2
+  level: "niveau"
+  levels: "niveaux"
+  # %share% d'une part plus petite que 1 %
+  tiny_share: "moins de 1 %"
 
 # Fenêtre de recherche du menu des valeurs : titre et texte (une ligne par entrée), nom du champ, boutons
 search_dialog:

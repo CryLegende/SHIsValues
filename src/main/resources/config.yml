@@ -23,30 +23,38 @@
 #   shisvalues.is.values       /is values (op par défaut).
 #   shisvalues.is.value        /is value (op par défaut).
 #   shisvalues.admin           Toutes les commandes d'administration (op par défaut).
-#   shisvalues.admin.reload    /shisvalues reload
+#   shisvalues.admin.reload    /shisvalues reload (op par défaut).
 
 gui:
   title: "&8&lMenu &8| Valeurs (%page%/%max_pages%)"
   # Titre pendant une recherche
   title_search: "&8&lValeurs &8| Recherche (%page%/%max_pages%)"
-  rows: 6 # Nombre de rangées
+  # Nombre de lignes du menu (1 à 6). Les cases se comptent à partir de 0, en haut à gauche, 9 par ligne.
+  rows: 6
 
-  # Slots spécifiques pour les items de valeur.
-  # La taille de cette liste détermine le nombre d'items de valeur par page.
-  # Si cette liste est vide, les items de valeur rempliront les slots disponibles
-  # non occupés par les items définis dans 'gui.items'.
-  value_item_slots: [
-    11,12,13,14,15,
-    20,21,22,23,24,
-    29,30,31,32,33
-    # Ajoutez autant de slots que vous voulez par page pour les items de valeur
-  ]
+  # Cases des blocs, dans l'ordre de remplissage : une page en montre autant. Une liste vide prend toutes les cases que
+  # les objets de « items » laissent libres.
+  value_item_slots:
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
 
-  # Définition des items statiques (fillers, boutons, décorations)
-  # Chaque clé est un identifiant unique pour l'item.
-  # Ces items sont placés sur TOUTES les pages. Un item plus bas dans la liste passe par-dessus les précédents.
+  # Cadre et boutons, sur toutes les pages. La clé d'un objet est libre ; un objet plus bas dans la liste passe par-dessus les
+  # précédents sur une case commune. enabled: false le retire.
   # Actions : PREVIOUS_PAGE, NEXT_PAGE, SEARCH (fenêtre où écrire un nom de bloc), CLEAR_SEARCH (revenir à la liste
-  # entière : bouton montré seulement pendant une recherche), SORT (tri suivant).
+  # entière : bouton montré seulement pendant une recherche), SORT (tri suivant) ; sans action, un simple décor.
   # Dans leurs textes : %sort% (tri en cours), %sort_lines% (tous les tris, un par ligne), %search% (texte cherché),
   # %results% (nombre de blocs trouvés).
   items:
@@ -54,28 +62,61 @@ gui:
       enabled: true
       material: "ARROW"
       name: "&c⤾ Page précédente &7(Clic)"
-      lore: []
-      slots: [48] # Peut être une liste, mais pour un bouton, c'est souvent un seul slot
-      action: "PREVIOUS_PAGE" # Action spéciale pour ce bouton
+      slots:
+        - 48
+      action: "PREVIOUS_PAGE"
     next_button:
       enabled: true
       material: "ARROW"
       name: "&a⤿ Page suivante &7(Clic)"
-      lore: []
-      slots: [50]
-      action: "NEXT_PAGE" # Action spéciale
+      slots:
+        - 50
+      action: "NEXT_PAGE"
     top_border:
       enabled: true
       material: "BLACK_STAINED_GLASS_PANE"
-      name: " " # Nom vide pour un filler
-      lore: []
-      slots: [0,1,2,3,4,5,6,7,8,38,39,40,41,42,45,47,49,51,53] # Remplir toute la première ligne
+      name: " "
+      slots:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 38
+        - 39
+        - 40
+        - 41
+        - 42
+        - 45
+        - 47
+        - 49
+        - 51
+        - 53
     side_borders:
       enabled: true
       material: "GRAY_STAINED_GLASS_PANE"
       name: " "
-      lore: []
-      slots: [9,10,16,17,18,19,25,26,27,28,34,35,36,37,43,44] # Slots pour les bordures latérales
+      slots:
+        - 9
+        - 10
+        - 16
+        - 17
+        - 18
+        - 19
+        - 25
+        - 26
+        - 27
+        - 28
+        - 34
+        - 35
+        - 36
+        - 37
+        - 43
+        - 44
     search_button:
       enabled: true
       material: SPYGLASS
@@ -144,10 +185,10 @@ gui:
     slots:
       - 22
 
-  # Configuration pour les items représentant les valeurs des blocs.
-  # %value% et %value_word% : ce que vaut le bloc, « niveau » ou « niveaux ». %count% : blocs posés sur l'île du joueur,
-  # d'après SuperiorSkyblock2 (blocs et spawners empilés compris). %levels% et %levels_word% : ce qu'ils donnent.
-  # %share% : leur part dans le niveau des blocs de l'île (« 4 % », « moins de 1 % »).
+  # Un bloc du menu. %value% et %value_word% : ce que vaut le bloc, « niveau » ou « niveaux ». %count% : blocs posés sur
+  # l'île du joueur, d'après SuperiorSkyblock2 (blocs et spawners empilés compris). %levels% et %levels_word% : ce qu'ils
+  # donnent. %share% : leur part dans le niveau des blocs de l'île (« 4 % », « moins de 1 % »). Les mots sont dans
+  # messages.yml, block_words.
   block_value_item:
     # Taille de la pile montrée, 64 au plus
     amount: "%superior_island_count_{material_id}%"

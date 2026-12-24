@@ -78,9 +78,10 @@ public class ConfigManager {
     private volatile Layout layout;
 
     // Messages
-    public volatile String noPermissionMsg, playerOnlyMsg, guiOpenedMsg, itemNotFoundMsg,
-        ssb2ValuesNotFoundMsg, ssb2ValuesErrorMsg, configReloadedMsg,
+    public volatile String noPermissionMsg, playerOnlyMsg, guiOpenedMsg, itemNotFoundMsg, configReloadedMsg,
         noValueSlotsConfiguredMsg, noValuesToDisplayMsg;
+    /** Mots des lignes d'un bloc : « niveau », « niveaux », et une part plus petite que 1 %. */
+    public volatile String levelWord, levelsWord, tinyShare;
 
     public volatile String ssb2ValuesPath;
     /** Menu des permissions d'île de SuperiorSkyblock2 (noms affichés des permissions), relatif à la racine du serveur. */
@@ -154,6 +155,9 @@ public class ConfigManager {
         configReloadedMsg = plugin.color(messages.getString("config_reloaded"));
         noValueSlotsConfiguredMsg = plugin.color(messages.getString("no_value_slots_configured"));
         noValuesToDisplayMsg = plugin.color(messages.getString("no_values_to_display"));
+        levelWord = plugin.color(messages.getString("block_words.level"));
+        levelsWord = plugin.color(messages.getString("block_words.levels"));
+        tinyShare = plugin.color(messages.getString("block_words.tiny_share"));
 
         ssb2ValuesPath = config.getString("superior_skyblock_values_path", "plugins/SuperiorSkyblock2/block-values/levels.yml");
         ssb2PermissionsPath = config.getString("superior_skyblock_permissions_path", "plugins/SuperiorSkyblock2/menus/permissions.yml");

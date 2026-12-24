@@ -6,7 +6,7 @@
 
 *Affiche les valeurs des blocs de SuperiorSkyblock2 dans un menu, avec ce que l'île en a déjà posé.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
+<img src="https://img.shields.io/badge/Paper-26.4-f2a900?style=for-the-badge" alt="Paper 26.4"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
 
 </div>
 
@@ -55,7 +55,7 @@ Le plugin prend aussi en charge deux sous-commandes de `/is` (SuperiorSkyblock2 
 | `shisvalues.is.values` | `/is values` gérée par le plugin | `op` |
 | `shisvalues.is.value` | `/is value` gérée par le plugin | `op` |
 | `shisvalues.admin` | Toutes les commandes d'administration (parent de la suivante) | `op` |
-| `shisvalues.admin.reload` | `/shisvalues reload` | `false` |
+| `shisvalues.admin.reload` | `/shisvalues reload` | `op` |
 
 ## Placeholders
 
