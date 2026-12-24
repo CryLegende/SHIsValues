@@ -162,8 +162,9 @@ public class ConfigManager {
     private GuiItemConfig readItem(String key, ConfigurationSection itemConfig) {
         boolean enabled = itemConfig.getBoolean("enabled", true);
         Material material = NomsJeu.materiau(itemConfig.getString("material", "STONE"), null, null);
-        if (material == null) {
-            plugin.getLogger().warning("Matériau invalide '" + itemConfig.getString("material") + "' pour l'item statique '" + key + "'. Utilisation de STONE par défaut.");
+        // un bloc sans objet (eau, culture posée) ferait échouer chaque ouverture du menu
+        if (material == null || !material.isItem()) {
+            plugin.getLogger().warning("config.yml, gui, " + key + " : « " + itemConfig.getString("material") + " » n'est pas un objet du jeu, STONE à la place.");
             material = Material.STONE;
         }
         String name = plugin.color(itemConfig.getString("name", " "));
