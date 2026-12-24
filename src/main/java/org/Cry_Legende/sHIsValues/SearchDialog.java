@@ -12,6 +12,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickCallback;
 import org.Cry_Legende.sHIsValues.managers.ConfigManager;
+import org.Cry_Legende.socle.DialogBlindness;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 

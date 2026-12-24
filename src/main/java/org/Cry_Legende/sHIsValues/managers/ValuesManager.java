@@ -1,6 +1,6 @@
 package org.Cry_Legende.sHIsValues.managers;
 
-import org.Cry_Legende.sHIsValues.NomsJeu;
+import org.Cry_Legende.socle.NomsJeu;
 import org.Cry_Legende.sHIsValues.SHIsValues;
 import org.Cry_Legende.sHIsValues.utils.BlockValue;
 import org.bukkit.Material;

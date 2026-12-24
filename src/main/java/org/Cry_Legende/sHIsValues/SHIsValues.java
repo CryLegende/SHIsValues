@@ -6,6 +6,7 @@ import org.Cry_Legende.sHIsValues.managers.ConfigManager;
 import org.Cry_Legende.sHIsValues.managers.ValuesManager;
 import org.Cry_Legende.sHIsValues.recherche.RechercheBlocs;
 import org.Cry_Legende.sHIsValues.utils.BlockValue;
+import org.Cry_Legende.socle.FichierConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;

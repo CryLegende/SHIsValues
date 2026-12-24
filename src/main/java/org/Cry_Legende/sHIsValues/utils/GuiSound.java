@@ -1,6 +1,6 @@
 package org.Cry_Legende.sHIsValues.utils;
 
-import org.Cry_Legende.sHIsValues.NomsJeu;
+import org.Cry_Legende.socle.NomsJeu;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
